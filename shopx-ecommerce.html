@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShopX – E-Commerce Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0e0f;--bg2:#18181b;--bg3:#1f1f24;--bg4:#2a2a30;
+  --border:#2e2e35;--border2:#3d3d46;
+  --text:#f4f4f5;--text2:#a1a1aa;--text3:#71717a;
+  --gold:#f5c542;--gold2:#e6b130;--teal:#2dd4bf;--teal2:#14b8a6;
+  --red:#f87171;--green:#4ade80;--blue:#60a5fa;--orange:#fb923c;
+  --radius:10px;--radius2:16px;
+  font-family:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+h1,h2,h3,h4{font-family:'Fraunces',serif;font-weight:600}
+button{cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;border:none;outline:none;transition:all 0.18s}
+input,select,textarea{font-family:'DM Sans',sans-serif;font-size:13px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;outline:none;transition:border-color 0.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+input::placeholder{color:var(--text3)}
+.btn{padding:8px 18px;border-radius:var(--radius);font-weight:500;letter-spacing:0.01em}
+.btn-gold{background:var(--gold);color:#0e0e0f}
+.btn-gold:hover{background:var(--gold2)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.btn-danger{background:rgba(248,113,113,0.15);color:var(--red);border:1px solid rgba(248,113,113,0.3)}
+.btn-danger:hover{background:rgba(248,113,113,0.25)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:500}
+.tag-gold{background:rgba(245,197,66,0.15);color:var(--gold)}
+.tag-green{background:rgba(74,222,128,0.15);color:var(--green)}
+.tag-red{background:rgba(248,113,113,0.15);color:var(--red)}
+.tag-blue{background:rgba(96,165,250,0.15);color:var(--blue)}
+.tag-orange{background:rgba(251,146,60,0.15);color:var(--orange)}
+.tag-teal{background:rgba(45,212,191,0.15);color:var(--teal)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:20px}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.badge-count{background:var(--gold);color:#0e0e0f;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-left:4px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);padding:28px;width:460px;max-width:96vw;max-height:90vh;overflow-y:auto}
+.sidebar{width:200px;min-width:200px;background:var(--bg2);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh}
+.sidebar-logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.sidebar-logo h1{font-size:22px;color:var(--gold)}
+.sidebar-logo span{font-size:11px;color:var(--text3)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;color:var(--text2);cursor:pointer;border-left:2px solid transparent;transition:all 0.15s;font-size:13px}
+.nav-item:hover,.nav-item.active{color:var(--text);background:rgba(245,197,66,0.05);border-left-color:var(--gold)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.main{flex:1;padding:24px;overflow-y:auto}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:18px 20px}
+.stat-val{font-size:26px;font-weight:600;font-family:'Fraunces',serif;color:var(--text)}
+.stat-lbl{font-size:12px;color:var(--text3);margin-top:2px}
+.stat-chg{font-size:12px;margin-top:6px}
+.product-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;transition:border-color 0.2s,transform 0.2s}
+.product-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.product-img{height:140px;display:flex;align-items:center;justify-content:center;font-size:48px;background:var(--bg3)}
+.product-body{padding:14px}
+.product-name{font-size:14px;font-weight:500;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product-price{font-size:18px;font-family:'Fraunces',serif;color:var(--gold);font-weight:600}
+.product-stock{font-size:11px;color:var(--text3);margin-bottom:10px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;padding:10px 12px;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.form-row label{font-size:12px;color:var(--text2)}
+.form-row input,.form-row select,.form-row textarea{width:100%}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 18px;font-size:13px;z-index:2000;display:flex;align-items:center;gap:8px;animation:slideUp 0.3s ease;max-width:320px}
+.toast-success{border-left:3px solid var(--green)}
+.toast-error{border-left:3px solid var(--red)}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;min-width:220px}
+.search-bar input{background:transparent;border:none;color:var(--text);padding:0;font-size:13px;width:100%}
+.search-bar svg{color:var(--text3);flex-shrink:0}
+.empty-state{text-align:center;padding:40px;color:var(--text3)}
+.empty-state svg{width:40px;height:40px;margin:0 auto 12px;display:block;opacity:0.4}
+.step-bar{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.step{display:flex;align-items:center;gap:8px;font-size:13px}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.step-num.done{background:var(--green);color:#0e0e0f}
+.step-num.active{background:var(--gold);color:#0e0e0f}
+.step-num.idle{background:var(--bg4);color:var(--text3)}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 8px;min-width:20px}
+.cart-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border-radius:var(--radius);margin-bottom:8px}
+.qty-btn{width:26px;height:26px;border-radius:6px;background:var(--bg4);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-size:16px;transition:background 0.15s}
+.qty-btn:hover{background:var(--border2)}
+.order-timeline{position:relative;padding-left:24px}
+.order-timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:1px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-dot{position:absolute;left:-24px;top:3px;width:13px;height:13px;border-radius:50%;border:2px solid var(--border);background:var(--bg2)}
+.tl-dot.done{background:var(--green);border-color:var(--green)}
+.tl-dot.active{background:var(--gold);border-color:var(--gold)}
+.profile-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--teal));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#0e0e0f}
+.section-title{font-size:18px;font-family:'Fraunces',serif;margin-bottom:16px;color:var(--text)}
+.pill-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.pill-tab{padding:5px 14px;border-radius:99px;border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:12px;transition:all 0.15s}
+.pill-tab.active,.pill-tab:hover{background:var(--gold);border-color:var(--gold);color:#0e0e0f}
+.layout{display:flex;min-height:100vh}
+.content-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:100vh}
+.scroll-area{flex:1;overflow-y:auto}
+@media(max-width:700px){
+  .sidebar{width:56px;min-width:56px}
+  .sidebar-logo h1,.sidebar-logo span,.nav-item span{display:none}
+  .nav-item{justify-content:center;padding:12px}
+  .grid-4,.grid-3{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .main{padding:14px}
+  .form-grid{grid-template-columns:1fr}
+  .stat-card .stat-val{font-size:20px}
+}
+@media(max-width:480px){
+  .grid-4{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const ICONS={
+  home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  shop:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+  cart:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
+  orders:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+  users:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  products:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  edit:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  trash:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+  logout:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  x:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  analytics:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`
+};
+
+const DB = {
+  users: [
+    {id:1, name:"Alice Admin", email:"admin@shopx.com", password:"admin123", role:"admin", joined:"2024-01-15"},
+    {id:2, name:"Bob Smith", email:"bob@example.com", password:"pass123", role:"user", joined:"2024-03-20"},
+    {id:3, name:"Carol White", email:"carol@example.com", password:"pass123", role:"user", joined:"2024-05-10"},
+    {id:4, name:"David Lee", email:"david@example.com", password:"pass123", role:"user", joined:"2024-07-02"},
+  ],
+  products: [
+    {id:1, name:"Wireless Headphones", category:"Electronics", price:79.99, stock:45, emoji:"🎧", description:"Premium sound, 40h battery, ANC", sku:"ELEC-001"},
+    {id:2, name:"Running Shoes", category:"Sports", price:119.99, stock:30, emoji:"👟", description:"Lightweight, breathable mesh upper", sku:"SPT-002"},
+    {id:3, name:"Coffee Maker", category:"Home", price:54.99, stock:22, emoji:"☕", description:"12-cup programmable, keep warm plate", sku:"HOM-003"},
+    {id:4, name:"Yoga Mat", category:"Sports", price:29.99, stock:60, emoji:"🧘", description:"6mm thick, non-slip surface", sku:"SPT-004"},
+    {id:5, name:"Smart Watch", category:"Electronics", price:199.99, stock:18, emoji:"⌚", description:"Health tracking, GPS, 7-day battery", sku:"ELEC-005"},
+    {id:6, name:"Desk Lamp", category:"Home", price:34.99, stock:40, emoji:"💡", description:"LED, adjustable brightness & color", sku:"HOM-006"},
+    {id:7, name:"Backpack", category:"Accessories", price:49.99, stock:55, emoji:"🎒", description:"20L, waterproof, laptop compartment", sku:"ACC-007"},
+    {id:8, name:"Protein Powder", category:"Health", price:44.99, stock:35, emoji:"💪", description:"Whey isolate, 25g protein/serving", sku:"HLT-008"},
+  ],
+  orders: [
+    {id:"ORD-0011", userId:2, items:[{productId:1,qty:1},{productId:3,qty:1}], total:134.98, status:"Delivered", date:"2025-05-20", address:"123 Main St, New York"},
+    {id:"ORD-0012", userId:2, items:[{productId:5,qty:1}], total:199.99, status:"Shipped", date:"2025-06-01", address:"123 Main St, New York"},
+    {id:"ORD-0013", userId:2, items:[{productId:2,qty:1},{productId:4,qty:2}], total:179.97, status:"Processing", date:"2025-06-03", address:"123 Main St, New York"},
+    {id:"ORD-0014", userId:3, items:[{productId:7,qty:1},{productId:8,qty:1}], total:94.98, status:"Delivered", date:"2025-05-28", address:"456 Oak Ave, Chicago"},
+    {id:"ORD-0015", userId:4, items:[{productId:1,qty:2},{productId:6,qty:1}], total:194.97, status:"Shipped", date:"2025-06-02", address:"789 Pine Rd, LA"},
+    {id:"ORD-0016", userId:4, items:[{productId:5,qty:1},{productId:2,qty:1}], total:319.98, status:"Pending", date:"2025-06-04", address:"789 Pine Rd, LA"},
+  ],
+  nextOrderId: 17,
+  nextUserId: 5,
+  nextProductId: 9,
+};
+
+let state = {
+  currentUser: null,
+  page: 'login',
+  cart: [],
+  toast: null,
+  modal: null,
+  search: '',
+  categoryFilter: 'All',
+  checkoutStep: 1,
+  checkoutAddress: '',
+  checkoutCard: '',
+};
+
+function setState(patch) {
+  Object.assign(state, patch);
+  render();
+}
+
+function showToast(msg, type='success') {
+  setState({toast:{msg,type}});
+  setTimeout(() => setState({toast:null}), 3000);
+}
+
+function fmt(n) { return '$' + Number(n).toFixed(2); }
+function dateStr(d) { return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+
+function getProduct(id) { return DB.products.find(p=>p.id===id); }
+function getUserOrders(uid) { return DB.orders.filter(o=>o.userId===uid); }
+function cartTotal() { return state.cart.reduce((sum,ci)=>{ const p=getProduct(ci.id); return sum+(p?p.price*ci.qty:0); },0); }
+function cartCount() { return state.cart.reduce((sum,ci)=>sum+ci.qty,0); }
+
+function addToCart(productId) {
+  const existing = state.cart.find(c=>c.id===productId);
+  if(existing) {
+    setState({cart: state.cart.map(c=>c.id===productId?{...c,qty:c.qty+1}:c)});
+  } else {
+    setState({cart:[...state.cart,{id:productId,qty:1}]});
+  }
+  const p=getProduct(productId);
+  showToast(p.name + ' added to cart 🛒');
+}
+
+function removeFromCart(id) { setState({cart:state.cart.filter(c=>c.id!==id)}); }
+
+function updateQty(id, delta) {
+  const item = state.cart.find(c=>c.id===id);
+  if(!item) return;
+  if(item.qty+delta <= 0) { removeFromCart(id); return; }
+  setState({cart:state.cart.map(c=>c.id===id?{...c,qty:c.qty+delta}:c)});
+}
+
+function placeOrder() {
+  if(!state.checkoutAddress.trim() || !state.checkoutCard.trim()) {
+    showToast('Please fill all fields','error'); return;
+  }
+  const id = 'ORD-00' + DB.nextOrderId++;
+  DB.orders.push({
+    id, userId:state.currentUser.id,
+    items:state.cart.map(c=>({productId:c.id,qty:c.qty})),
+    total:cartTotal(), status:'Pending',
+    date:new Date().toISOString().slice(0,10),
+    address:state.checkoutAddress
+  });
+  state.cart.forEach(c=>{ const p=getProduct(c.id); if(p) p.stock=Math.max(0,p.stock-c.qty); });
+  setState({cart:[],page:'orders',checkoutStep:1,checkoutAddress:'',checkoutCard:'',modal:null});
+  showToast('Order placed successfully! 🎉');
+}
+
+function login(email, password) {
+  const user = DB.users.find(u=>u.email===email && u.password===password);
+  if(user) {
+    setState({currentUser:user, page:user.role==='admin'?'dashboard':'shop', cart:[]});
+    showToast('Welcome back, '+user.name.split(' ')[0]+'!');
+  } else {
+    showToast('Invalid credentials','error');
+  }
+}
+
+function logout() { setState({currentUser:null,page:'login',cart:[]}); }
+
+function register(name,email,password) {
+  if(!name.trim()||!email.trim()||!password.trim()){showToast('All fields are required','error');return;}
+  if(DB.users.find(u=>u.email===email)){showToast('Email already exists','error');return;}
+  const user={id:DB.nextUserId++,name,email,password,role:'user',joined:new Date().toISOString().slice(0,10)};
+  DB.users.push(user);
+  setState({currentUser:user,page:'shop',cart:[]});
+  showToast('Account created! Welcome, '+name.split(' ')[0]+'!');
+}
+
+// ---- RENDER FUNCTIONS ----
+
+function renderLogin() {
+  const isReg = state.modal==='register';
+  return `
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 30% 30%,rgba(245,197,66,0.06) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 80% 80%,rgba(45,212,191,0.05) 0%,transparent 60%)"></div>
+    <div class="card" style="width:420px;max-width:95vw;position:relative;z-index:1;padding:36px">
+      <div style="text-align:center;margin-bottom:28px">
+        <h1 style="font-size:36px;color:var(--gold);letter-spacing:-0.5px">ShopX</h1>
+        <p style="color:var(--text3);font-size:13px;margin-top:4px">Premium E-Commerce Platform</p>
+      </div>
+      ${!isReg ? `
+      <div class="form-row"><label>Email</label><input id="l-email" type="email" placeholder="admin@shopx.com" value="admin@shopx.com"/></div>
+      <div class="form-row"><label>Password</label><input id="l-pw" type="password" placeholder="••••••••" value="admin123"/></div>
+      <button class="btn btn-gold" style="width:100%;padding:11px;font-size:14px;margin-top:4px" onclick="login(document.getElementById('l-email').value,document.getElementById('l-pw').value)">Sign In</button>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text3)">No account? <a href="#" style="color:var(--gold);text-decoration:none" onclick="setState({modal:'register'})">Create one</a></div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <p style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:8px">Quick Login</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="login('admin@shopx.com','admin123')">👑 Admin</button>
+          <button class="btn btn-outline btn-sm" onclick="login('bob@example.com','pass123')">👤 Bob (User)</button>
+          <button class="btn btn-outline btn-sm" onclick="login('carol@example.com','pass123')">👤 Carol (User)</button>
+        </div>
+      </div>
+      ` : `
+      <div class="form-row"><label>Full Name</label><input id="r-name" type="text" placeholder="Jane Doe"/></div>
+      <div class="form-row"><label>Email</label><input id="r-email" type="email" placeholder="jane@example.com"/></div>
+      <div class="form-row"><label>Password</label><input id="r-pw" type="password" placeholder="Create a password"/></div>
+      <button class="btn btn-gold" style="width:100%;padding:11px;font-size:14px;margin-top:4px" onclick="register(document.getElementById('r-name').value,document.getElementById('r-email').value,document.getElementById('r-pw').value)">Create Account</button>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text3)">Have an account? <a href="#" style="color:var(--gold);text-decoration:none" onclick="setState({modal:null})">Sign in</a></div>
+      `}
+    </div>
+  </div>`;
+}
+
+function orderStatusTag(s) {
+  const map={Pending:'tag-orange',Processing:'tag-blue',Shipped:'tag-teal',Delivered:'tag-green',Cancelled:'tag-red'};
+  return `<span class="tag ${map[s]||'tag-blue'}">${s}</span>`;
+}
+
+function renderSidebar() {
+  const u = state.currentUser;
+  const pages = u.role==='admin'
+    ? [{p:'dashboard',label:'Dashboard',icon:'home'},{p:'products',label:'Products',icon:'products'},{p:'orders',label:'Orders',icon:'orders'},{p:'users',label:'Users',icon:'users'}]
+    : [{p:'shop',label:'Shop',icon:'shop'},{p:'cart',label:'Cart',icon:'cart'},{p:'orders',label:'My Orders',icon:'orders'}];
+  return `
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h1>ShopX</h1>
+      <span>${u.role==='admin'?'Admin Panel':'Store'}</span>
+    </div>
+    ${pages.map(({p,label,icon})=>`
+      <div class="nav-item ${state.page===p?'active':''}" onclick="setState({page:'${p}'})">
+        ${ICONS[icon]}<span>${label}</span>${p==='cart'&&cartCount()>0?`<span class="badge-count">${cartCount()}</span>`:''}
+      </div>`).join('')}
+    <div style="flex:1"></div>
+    <div style="padding:12px 20px;border-top:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div class="profile-avatar">${u.name.charAt(0)}</div>
+        <div style="min-width:0">
+          <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.name.split(' ')[0]}</div>
+          <span class="tag ${u.role==='admin'?'tag-gold':'tag-blue'}" style="font-size:10px">${u.role}</span>
+        </div>
+      </div>
+      <button class="btn btn-outline" style="width:100%;display:flex;align-items:center;gap:6px;justify-content:center;font-size:12px" onclick="logout()">
+        ${ICONS.logout} <span>Logout</span>
+      </button>
+    </div>
+  </div>`;
+}
+
+function renderTopbar(title) {
+  return `
+  <div class="topbar">
+    <h2 style="font-size:17px">${title}</h2>
+    <div style="display:flex;align-items:center;gap:10px">
+      ${state.currentUser.role==='user'?`<button class="btn btn-outline btn-sm" onclick="setState({page:'cart'})" style="display:flex;align-items:center;gap:6px">
+        ${ICONS.cart} Cart${cartCount()>0?`<span class="badge-count">${cartCount()}</span>`:''}
+      </button>`:''}
+      <div class="profile-avatar" style="width:30px;height:30px;font-size:12px">${state.currentUser.name.charAt(0)}</div>
+    </div>
+  </div>`;
+}
+
+function renderDashboard() {
+  const totalRev = DB.orders.reduce((s,o)=>s+o.total,0);
+  const pending = DB.orders.filter(o=>o.status==='Pending'||o.status==='Processing').length;
+  const recentOrders = [...DB.orders].reverse().slice(0,5);
+  const lowStock = DB.products.filter(p=>p.stock<20);
+  return `
+  ${renderTopbar('Dashboard')}
+  <div class="scroll-area"><div class="main">
+  <div class="grid-4" style="margin-bottom:20px">
+    <div class="stat-card"><div class="stat-val">${fmt(totalRev)}</div><div class="stat-lbl">Total Revenue</div><div class="stat-chg" style="color:var(--green)">↑ 12.4% this month</div></div>
+    <div class="stat-card"><div class="stat-val">${DB.orders.length}</div><div class="stat-lbl">Total Orders</div><div class="stat-chg" style="color:var(--teal)">${pending} pending</div></div>
+    <div class="stat-card"><div class="stat-val">${DB.products.length}</div><div class="stat-lbl">Products</div><div class="stat-chg" style="color:var(--text3)">${DB.products.filter(p=>p.stock>0).length} in stock</div></div>
+    <div class="stat-card"><div class="stat-val">${DB.users.filter(u=>u.role==='user').length}</div><div class="stat-lbl">Customers</div><div class="stat-chg" style="color:var(--blue)">${DB.users.length} total users</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3 class="section-title" style="font-size:15px">Recent Orders</h3>
+      <table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>
+      ${recentOrders.map(o=>{
+        const user=DB.users.find(u=>u.id===o.userId);
+        return `<tr><td style="color:var(--gold);font-family:monospace;font-size:12px">${o.id}</td><td>${user?user.name.split(' ')[0]:'–'}</td><td>${fmt(o.total)}</td><td>${orderStatusTag(o.status)}</td></tr>`;
+      }).join('')}
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3 class="section-title" style="font-size:15px">Low Stock Alert</h3>
+      ${lowStock.length===0?`<div class="empty-state"><p>All products well stocked ✓</p></div>`:''}
+      ${lowStock.map(p=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--bg3);border-radius:var(--radius);margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">${p.emoji}</span><div><div style="font-size:13px;font-weight:500">${p.name}</div><div style="font-size:11px;color:var(--text3)">${p.category}</div></div></div>
+          <span class="tag ${p.stock<5?'tag-red':p.stock<10?'tag-orange':'tag-gold'}">${p.stock} left</span>
+        </div>`).join('')}
+    </div>
+  </div>
+  </div></div>`;
+}
+
+function renderShop() {
+  const cats = ['All',...[...new Set(DB.products.map(p=>p.category))]];
+  const products = DB.products.filter(p=>{
+    const catOk = state.categoryFilter==='All'||p.category===state.categoryFilter;
+    const searchOk = !state.search||p.name.toLowerCase().includes(state.search.toLowerCase())||p.category.toLowerCase().includes(state.search.toLowerCase());
+    return catOk && searchOk;
+  });
+  return `
+  ${renderTopbar('Shop')}
+  <div class="scroll-area"><div class="main">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div class="search-bar">${ICONS.search}<input placeholder="Search products..." value="${state.search}" oninput="setState({search:this.value})"/></div>
+      <span style="font-size:12px;color:var(--text3)">${products.length} products</span>
+    </div>
+    <div class="pill-tabs">
+      ${cats.map(c=>`<div class="pill-tab ${state.categoryFilter===c?'active':''}" onclick="setState({categoryFilter:'${c}'})">${c}</div>`).join('')}
+    </div>
+    ${products.length===0?`<div class="empty-state">${ICONS.search}<p>No products found</p></div>`:''}
+    <div class="grid-4">
+      ${products.map(p=>`
+        <div class="product-card">
+          <div class="product-img">${p.emoji}</div>
+          <div class="product-body">
+            <div class="product-name" title="${p.name}">${p.name}</div>
+            <div class="product-stock">${p.stock>0?`${p.stock} in stock`:'Out of stock'} · <span class="tag tag-blue" style="font-size:10px">${p.category}</span></div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:6px">${p.description.slice(0,38)}…</div>
+            <div class="product-price">${fmt(p.price)}</div>
+            <button class="btn btn-gold btn-sm" style="width:100%;margin-top:10px" onclick="addToCart(${p.id})" ${p.stock===0?'disabled style="opacity:0.4;cursor:not-allowed"':''}>
+              ${p.stock===0?'Out of Stock':'Add to Cart'}
+            </button>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div></div>`;
+}
+
+function renderCart() {
+  const items = state.cart;
+  const total = cartTotal();
+  return `
+  ${renderTopbar('Shopping Cart')}
+  <div class="scroll-area"><div class="main" style="max-width:680px">
+    ${items.length===0?`
+      <div class="empty-state" style="padding:60px">
+        ${ICONS.cart}
+        <p style="font-size:16px;margin-bottom:12px;color:var(--text2)">Your cart is empty</p>
+        <button class="btn btn-gold" onclick="setState({page:'shop'})">Browse Products</button>
+      </div>`:''}
+    ${items.map(ci=>{
+      const p=getProduct(ci.id);
+      if(!p) return '';
+      return `
+      <div class="cart-item">
+        <div style="font-size:32px">${p.emoji}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:500">${p.name}</div>
+          <div style="font-size:12px;color:var(--text3)">${fmt(p.price)} each · <span class="tag tag-blue" style="font-size:10px">${p.category}</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="qty-btn" onclick="updateQty(${ci.id},-1)">−</button>
+          <span style="font-size:14px;font-weight:500;min-width:20px;text-align:center">${ci.qty}</span>
+          <button class="qty-btn" onclick="updateQty(${ci.id},1)">+</button>
+        </div>
+        <div style="font-size:15px;font-weight:600;font-family:'Fraunces',serif;color:var(--gold);min-width:64px;text-align:right">${fmt(p.price*ci.qty)}</div>
+        <button class="btn btn-sm" style="background:transparent;color:var(--text3);padding:4px" onclick="removeFromCart(${ci.id})">${ICONS.trash}</button>
+      </div>`;
+    }).join('')}
+    ${items.length>0?`
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="color:var(--text2)">Subtotal (${cartCount()} items)</span>
+        <span style="font-family:'Fraunces',serif;font-size:18px;font-weight:600">${fmt(total)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="color:var(--text2)">Shipping</span>
+        <span style="color:var(--green)">Free</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="color:var(--text2)">Tax (8%)</span>
+        <span>${fmt(total*0.08)}</span>
+      </div>
+      <hr class="divider"/>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <span style="font-weight:600;font-size:15px">Total</span>
+        <span style="font-family:'Fraunces',serif;font-size:22px;color:var(--gold);font-weight:600">${fmt(total*1.08)}</span>
+      </div>
+      <button class="btn btn-gold" style="width:100%;padding:11px;font-size:14px" onclick="setState({page:'checkout',checkoutStep:1})">Proceed to Checkout →</button>
+    </div>`:''}
+  </div></div>`;
+}
+
+function renderCheckout() {
+  const step = state.checkoutStep;
+  const total = cartTotal() * 1.08;
+  return `
+  ${renderTopbar('Checkout')}
+  <div class="scroll-area"><div class="main" style="max-width:600px">
+    <div class="step-bar">
+      <div class="step"><div class="step-num ${step>=1?'active':''}">${step>1?`<span style="width:14px;height:14px;display:block">${ICONS.check}</span>`:'1'}</div><span style="color:${step>=1?'var(--text)':'var(--text3)'}">Shipping</span></div>
+      <div class="step-line"></div>
+      <div class="step"><div class="step-num ${step>=2?'active':'idle'}">${step>2?`<span style="width:14px;height:14px;display:block">${ICONS.check}</span>`:'2'}</div><span style="color:${step>=2?'var(--text)':'var(--text3)'}">Payment</span></div>
+      <div class="step-line"></div>
+      <div class="step"><div class="step-num ${step>=3?'active':'idle'}">3</div><span style="color:${step>=3?'var(--text)':'var(--text3)'}">Review</span></div>
+    </div>
+    ${step===1?`
+    <div class="card">
+      <h3 style="margin-bottom:16px">Shipping Address</h3>
+      <div class="form-row"><label>Full Name</label><input id="co-name" type="text" value="${state.currentUser.name}" placeholder="Full name"/></div>
+      <div class="form-row"><label>Street Address</label><input id="co-addr" type="text" value="${state.checkoutAddress||''}" placeholder="123 Main Street"/></div>
+      <div class="form-grid">
+        <div class="form-row"><label>City</label><input type="text" placeholder="New York"/></div>
+        <div class="form-row"><label>ZIP Code</label><input type="text" placeholder="10001"/></div>
+      </div>
+      <div class="form-row"><label>Country</label>
+        <select><option>United States</option><option>India</option><option>United Kingdom</option><option>Canada</option><option>Australia</option></select>
+      </div>
+      <button class="btn btn-gold" style="width:100%;padding:11px;margin-top:6px" onclick="
+        const a=document.getElementById('co-addr').value;
+        if(!a.trim()){showToast('Please enter your address','error');return;}
+        setState({checkoutStep:2,checkoutAddress:a})
+      ">Continue to Payment →</button>
+    </div>
+    `:step===2?`
+    <div class="card">
+      <h3 style="margin-bottom:16px">Payment Details</h3>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <span class="tag tag-blue" style="font-size:12px">VISA</span>
+        <span class="tag tag-blue" style="font-size:12px">Mastercard</span>
+        <span class="tag tag-blue" style="font-size:12px">AMEX</span>
+      </div>
+      <div class="form-row"><label>Card Number</label><input id="co-card" type="text" value="${state.checkoutCard||'4242 4242 4242 4242'}" placeholder="4242 4242 4242 4242" maxlength="19"/></div>
+      <div class="form-row"><label>Cardholder Name</label><input type="text" value="${state.currentUser.name}" placeholder="Name on card"/></div>
+      <div class="form-grid">
+        <div class="form-row"><label>Expiry</label><input type="text" placeholder="MM/YY" value="12/28"/></div>
+        <div class="form-row"><label>CVV</label><input type="text" placeholder="123" maxlength="3" value="123"/></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline" style="flex:1;padding:11px" onclick="setState({checkoutStep:1})">← Back</button>
+        <button class="btn btn-gold" style="flex:2;padding:11px" onclick="
+          const c=document.getElementById('co-card').value;
+          if(!c.trim()){showToast('Enter card number','error');return;}
+          setState({checkoutStep:3,checkoutCard:c})
+        ">Review Order →</button>
+      </div>
+    </div>
+    `:step===3?`
+    <div class="card">
+      <h3 style="margin-bottom:16px">Order Review</h3>
+      ${state.cart.map(ci=>{const p=getProduct(ci.id);return p?`
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+          <span>${p.emoji} ${p.name} × ${ci.qty}</span>
+          <span style="color:var(--gold)">${fmt(p.price*ci.qty)}</span>
+        </div>`:''}).join('')}
+      <div style="display:flex;justify-content:space-between;padding:8px 0;color:var(--text2)">
+        <span>Tax (8%)</span><span>${fmt(cartTotal()*0.08)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:16px;font-weight:600">
+        <span>Total</span><span style="color:var(--gold);font-family:'Fraunces',serif">${fmt(total)}</span>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:var(--bg3);border-radius:var(--radius);font-size:12px;color:var(--text2)">
+        📦 Ship to: ${state.checkoutAddress}<br>💳 Card ending in ${(state.checkoutCard||'').replace(/\s/g,'').slice(-4)||'****'}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button class="btn btn-outline" style="flex:1;padding:11px" onclick="setState({checkoutStep:2})">← Back</button>
+        <button class="btn btn-gold" style="flex:2;padding:11px;font-size:14px" onclick="placeOrder()">Place Order 🎉</button>
+      </div>
+    </div>`:''}
+  </div></div>`;
+}
+
+function renderOrders() {
+  const isAdmin = state.currentUser.role==='admin';
+  const orders = isAdmin ? [...DB.orders].reverse() : getUserOrders(state.currentUser.id).reverse();
+  const statusOptions = ['Pending','Processing','Shipped','Delivered','Cancelled'];
+  return `
+  ${renderTopbar(isAdmin?'Order Management':'My Orders')}
+  <div class="scroll-area"><div class="main">
+    ${orders.length===0?`
+    <div class="empty-state" style="padding:60px">
+      ${ICONS.orders}
+      <p style="font-size:16px;color:var(--text2);margin-bottom:12px">No orders yet</p>
+      ${!isAdmin?`<button class="btn btn-gold" onclick="setState({page:'shop'})">Start Shopping</button>`:''}
+    </div>`:''}
+    ${orders.map(o=>{
+      const user=DB.users.find(u=>u.id===o.userId);
+      const expanded = state.modal===('order_'+o.id);
+      return `
+      <div class="card" style="margin-bottom:12px;padding:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-family:monospace;font-size:13px;color:var(--gold);font-weight:600">${o.id}</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px">${dateStr(o.date)}${isAdmin?` · ${user?user.name:'Unknown'}`:''} · ${o.items.length} item${o.items.length!==1?'s':''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-family:'Fraunces',serif;font-size:16px;font-weight:600">${fmt(o.total)}</span>
+            ${orderStatusTag(o.status)}
+            <button class="btn btn-outline btn-sm" onclick="setState({modal:${expanded?'null':"'order_"+o.id+"'"}})">
+              ${expanded?'Hide ▲':'Details ▼'}
+            </button>
+          </div>
+        </div>
+        ${expanded?`
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div class="grid-2">
+            <div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em">Items</div>
+              ${o.items.map(i=>{const p=getProduct(i.productId);return p?`
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span style="font-size:20px">${p.emoji}</span>
+                  <span style="font-size:13px">${p.name}</span>
+                  <span style="color:var(--text3);font-size:12px">×${i.qty}</span>
+                  <span style="color:var(--gold);font-size:12px;margin-left:auto">${fmt(p.price*i.qty)}</span>
+                </div>`:''}).join('')}
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em">Tracking</div>
+              <div class="order-timeline">
+                ${['Pending','Processing','Shipped','Delivered'].map((s,i)=>{
+                  const statIdx=statusOptions.indexOf(o.status);
+                  const done=i<statIdx;
+                  const active=i<=statIdx;
+                  return `<div class="tl-item">
+                    <div class="tl-dot ${done?'done':active?'active':''}"></div>
+                    <div style="font-size:12px;color:${active?'var(--text)':'var(--text3)'};font-weight:${active?'500':'400'}">${s}</div>
+                  </div>`;}).join('')}
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--text3);margin-top:8px">📦 Deliver to: ${o.address}</div>
+          ${isAdmin?`
+          <div style="margin-top:14px;padding:12px;background:var(--bg3);border-radius:var(--radius)">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em">Update Status</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${statusOptions.map(s=>`<button class="btn btn-sm ${o.status===s?'btn-gold':'btn-outline'}" onclick="
+                DB.orders.find(x=>x.id==='${o.id}').status='${s}';
+                render();
+              ">${s}</button>`).join('')}
+            </div>
+          </div>`:''}
+        </div>`:''}
+      </div>`;
+    }).join('')}
+  </div></div>`;
+}
+
+function renderProducts() {
+  const cats = ['All',...[...new Set(DB.products.map(p=>p.category))]];
+  const products = DB.products.filter(p=>{
+    const catOk = state.categoryFilter==='All'||p.category===state.categoryFilter;
+    const searchOk = !state.search||p.name.toLowerCase().includes(state.search.toLowerCase())||p.sku.toLowerCase().includes(state.search.toLowerCase());
+    return catOk && searchOk;
+  });
+  return `
+  ${renderTopbar('Product Management')}
+  <div class="scroll-area"><div class="main">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+      <div class="search-bar" style="flex:1;min-width:180px">${ICONS.search}<input placeholder="Search by name or SKU..." value="${state.search}" oninput="setState({search:this.value})"/></div>
+      <button class="btn btn-gold" onclick="setState({modal:'add_product'})" style="display:flex;align-items:center;gap:6px">${ICONS.plus} Add Product</button>
+    </div>
+    <div class="pill-tabs">
+      ${cats.map(c=>`<div class="pill-tab ${state.categoryFilter===c?'active':''}" onclick="setState({categoryFilter:'${c}'})">${c}</div>`).join('')}
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>SKU</th><th>Actions</th></tr></thead>
+      <tbody>
+      ${products.map(p=>`
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">${p.emoji}</span><div><div style="font-weight:500">${p.name}</div><div style="font-size:11px;color:var(--text3)">${p.description.slice(0,38)}…</div></div></div></td>
+          <td><span class="tag tag-blue">${p.category}</span></td>
+          <td style="font-family:'Fraunces',serif;color:var(--gold);font-weight:600">${fmt(p.price)}</td>
+          <td><span class="tag ${p.stock===0?'tag-red':p.stock<10?'tag-orange':p.stock<20?'tag-gold':'tag-green'}">${p.stock}</span></td>
+          <td style="font-family:monospace;font-size:11px;color:var(--text3)">${p.sku}</td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-outline btn-sm" title="Edit" onclick="setState({modal:'edit_${p.id}'})">${ICONS.edit}</button>
+              <button class="btn btn-danger btn-sm" title="Delete" onclick="if(confirm('Delete &quot;${p.name}&quot;? This cannot be undone.')){DB.products=DB.products.filter(x=>x.id!==${p.id});render();showToast('Product deleted')}">${ICONS.trash}</button>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div></div>`;
+}
+
+function renderUsers() {
+  return `
+  ${renderTopbar('User Management')}
+  <div class="scroll-area"><div class="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <span style="color:var(--text3);font-size:13px">${DB.users.length} total users</span>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Orders</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody>
+      ${DB.users.map(u=>`
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:10px">
+            <div class="profile-avatar" style="width:32px;height:32px;font-size:13px">${u.name.charAt(0)}</div>
+            <span style="font-weight:500">${u.name}</span>
+          </div></td>
+          <td style="color:var(--text2)">${u.email}</td>
+          <td><span class="tag ${u.role==='admin'?'tag-gold':'tag-blue'}">${u.role}</span></td>
+          <td style="color:var(--text2)">${DB.orders.filter(o=>o.userId===u.id).length}</td>
+          <td style="color:var(--text3)">${dateStr(u.joined)}</td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="
+              const usr=DB.users.find(x=>x.id===${u.id});
+              usr.role=usr.role==='admin'?'user':'admin';
+              showToast(usr.name.split(' ')[0]+' is now '+usr.role);
+              render();
+            ">Toggle Role</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div></div>`;
+}
+
+function renderModal() {
+  const m = state.modal;
+  if(!m || m.startsWith('order_')) return '';
+  if(m==='add_product'||m.startsWith('edit_')) {
+    const editId = m.startsWith('edit_')?parseInt(m.split('_')[1]):null;
+    const ep = editId?DB.products.find(p=>p.id===editId):{emoji:'📦',name:'',category:'Electronics',price:'',stock:'',description:'',sku:''};
+    const cats=['Electronics','Sports','Home','Health','Accessories','Books','Clothing','Other'];
+    return `<div class="modal-overlay" onclick="if(event.target===this)setState({modal:null})">
+      <div class="modal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <h3>${editId?'Edit Product':'Add New Product'}</h3>
+          <button class="btn btn-outline btn-sm" onclick="setState({modal:null})">${ICONS.x}</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-row" style="grid-column:1/-1"><label>Product Name *</label><input id="pm-name" value="${ep.name}" placeholder="e.g. Wireless Earbuds"/></div>
+          <div class="form-row"><label>Emoji Icon</label><input id="pm-emoji" value="${ep.emoji}" placeholder="🎧" style="font-size:20px"/></div>
+          <div class="form-row"><label>Category *</label><select id="pm-cat">${cats.map(c=>`<option ${c===ep.category?'selected':''}>${c}</option>`).join('')}</select></div>
+          <div class="form-row"><label>Price ($) *</label><input id="pm-price" type="number" step="0.01" min="0" value="${ep.price}" placeholder="99.99"/></div>
+          <div class="form-row"><label>Stock *</label><input id="pm-stock" type="number" min="0" value="${ep.stock}" placeholder="100"/></div>
+          <div class="form-row" style="grid-column:1/-1"><label>SKU</label><input id="pm-sku" value="${ep.sku}" placeholder="ELEC-001"/></div>
+          <div class="form-row" style="grid-column:1/-1"><label>Description</label><textarea id="pm-desc" rows="3" style="width:100%;resize:vertical">${ep.description}</textarea></div>
+        </div>
+        <button class="btn btn-gold" style="width:100%;padding:11px;margin-top:4px" onclick="
+          const name=document.getElementById('pm-name').value.trim();
+          const price=parseFloat(document.getElementById('pm-price').value);
+          const stock=parseInt(document.getElementById('pm-stock').value);
+          if(!name||isNaN(price)||isNaN(stock)){showToast('Fill all required fields','error');return;}
+          if(price<0||stock<0){showToast('Price and stock must be positive','error');return;}
+          if(${editId||0}){
+            const p=DB.products.find(x=>x.id===${editId||0});
+            p.name=name;p.emoji=document.getElementById('pm-emoji').value||'📦';
+            p.category=document.getElementById('pm-cat').value;
+            p.price=price;p.stock=stock;
+            p.sku=document.getElementById('pm-sku').value;
+            p.description=document.getElementById('pm-desc').value;
+            showToast('Product updated successfully');
+          } else {
+            DB.products.push({id:DB.nextProductId++,name,emoji:document.getElementById('pm-emoji').value||'📦',category:document.getElementById('pm-cat').value,price,stock,sku:document.getElementById('pm-sku').value,description:document.getElementById('pm-desc').value});
+            showToast('Product added!');
+          }
+          setState({modal:null});
+        ">${editId?'Save Changes':'Add Product'}</button>
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
+function renderApp() {
+  if(!state.currentUser) return renderLogin();
+  const pages = {
+    dashboard: renderDashboard,
+    shop: renderShop,
+    cart: renderCart,
+    checkout: renderCheckout,
+    orders: renderOrders,
+    products: renderProducts,
+    users: renderUsers,
+  };
+  const content = (pages[state.page]||renderShop)();
+  return `
+  <div class="layout">
+    ${renderSidebar()}
+    <div class="content-area">${content}</div>
+  </div>
+  ${renderModal()}
+  ${state.toast?`<div class="toast toast-${state.toast.type}">${state.toast.type==='success'?'✓':'✗'} ${state.toast.msg}</div>`:''}`;
+}
+
+function render() {
+  document.getElementById('app').innerHTML = renderApp();
+}
+
+render();
+</script>
+</body>
+</html>
